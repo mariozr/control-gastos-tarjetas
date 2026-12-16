@@ -30,6 +30,13 @@ alguien abre la app se generan los gastos que vencieron desde la última vez
 (sin duplicados). Requiere correr `BD/migraciones/002_gastos_recurrentes.sql`.
 Opcionalmente se puede programar con pg_cron (instrucciones al final del script).
 
+## Transferencias de Mercado Pago automáticas
+
+En un celular Android, la app MacroDroid detecta la notificación "Transferiste
+$ ..." de Mercado Pago y carga la transferencia como gasto, marcado para
+revisar la categoría. Requiere `BD/migraciones/003_importar_mercadopago.sql`.
+Pasos en `automatizaciones/mercadopago-android/LEEME.md`.
+
 ## Instalar en el celular
 
 Abrí la app en el navegador del celular y elegí "Agregar a pantalla de inicio".

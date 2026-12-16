@@ -22,6 +22,9 @@ export default function ListaGastos({
   const [filtroTiempo, setFiltroTiempo] = useState("todos");
   const [filtroTarjeta, setFiltroTarjeta] = useState("todas");
   const [filtroPeriodo, setFiltroPeriodo] = useState("todos");
+  // Transferencias importadas de Mercado Pago que esperan revisar la categoría
+  const [soloRevisar, setSoloRevisar] = useState(false);
+  const [pendientesRevisar, setPendientesRevisar] = useState(0);
   const [periodosDisponibles, setPeriodosDisponibles] = useState([]);
   const [fechasDisponibles, setFechasDisponibles] = useState({
     semanas: [],
@@ -240,6 +243,11 @@ export default function ListaGastos({
 
     let todosLosGastos = data || [];
 
+    setPendientesRevisar(todosLosGastos.filter((g) => g.revisar).length);
+    if (soloRevisar) {
+      todosLosGastos = todosLosGastos.filter((g) => g.revisar);
+    }
+
     // Filtro de búsqueda
     let gastosFiltrados = [...todosLosGastos];
     if (busquedaTexto.trim()) {
@@ -248,6 +256,8 @@ export default function ListaGastos({
         if (gasto.descripcion?.toLowerCase().includes(textoBusqueda))
           return true;
         if (gasto.categoria?.toLowerCase().includes(textoBusqueda)) return true;
+        if (gasto.destinatario?.toLowerCase().includes(textoBusqueda))
+          return true;
         if (gasto.forma_pago?.toLowerCase().includes(textoBusqueda))
           return true;
         if (gasto.monto?.toString().includes(textoBusqueda)) return true;
@@ -382,6 +392,7 @@ export default function ListaGastos({
     mesSeleccionado,
     fechaInicio,
     fechaFin,
+    soloRevisar,
   ]);
 
   useEffect(() => {
@@ -458,6 +469,8 @@ export default function ListaGastos({
         categoria: editandoGasto.categoria,
         forma_pago: editandoGasto.forma_pago,
         fecha: editandoGasto.fecha,
+        // Al guardar, una transferencia importada queda revisada
+        ...(editandoGasto.revisar ? { revisar: false } : {}),
       })
       .eq("id", editandoGasto.id);
 
@@ -472,6 +485,18 @@ export default function ListaGastos({
       }
     }
     setEditando(false);
+  };
+
+  const marcarRevisado = async (id) => {
+    const { error } = await supabase
+      .from("gastos")
+      .update({ revisar: false })
+      .eq("id", id);
+    if (error) {
+      onError("No se pudo marcar como revisado: " + error.message);
+    } else {
+      cargarGastos();
+    }
   };
 
   const handleFiltroTiempoChange = (tipo) => {
@@ -637,6 +662,24 @@ export default function ListaGastos({
             </span>
           </div>
         </div>
+
+        {(pendientesRevisar > 0 || soloRevisar) && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-900/30 dark:text-amber-200">
+            <span>
+              {soloRevisar
+                ? "Mostrando solo transferencias para revisar."
+                : pendientesRevisar === 1
+                  ? "Hay 1 transferencia de Mercado Pago para revisar la categoría."
+                  : `Hay ${pendientesRevisar} transferencias de Mercado Pago para revisar la categoría.`}
+            </span>
+            <button
+              onClick={() => setSoloRevisar((v) => !v)}
+              className="rounded-md bg-amber-500 px-3 py-1 font-medium text-white hover:bg-amber-600"
+            >
+              {soloRevisar ? "Ver todos" : "Revisar ahora"}
+            </button>
+          </div>
+        )}
 
         {/* Filtros */}
         <div className="space-y-4 mb-6">
@@ -889,6 +932,24 @@ export default function ListaGastos({
                       <span className="text-xs bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-2 py-1 rounded">
                         {resaltarTexto(gasto.categoria)}
                       </span>
+                      {gasto.revisar && (
+                        <span className="inline-flex items-center gap-1 text-xs">
+                          <button
+                            onClick={() => abrirModalEdicion(gasto)}
+                            className="bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200 px-2 py-1 rounded font-medium hover:bg-amber-200"
+                            title="Importado de Mercado Pago: elegí la categoría"
+                          >
+                            ⚠️ Revisar categoría
+                          </button>
+                          <button
+                            onClick={() => marcarRevisado(gasto.id)}
+                            className="bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200 px-2 py-1 rounded font-medium hover:bg-green-200"
+                            title={`Dejar en "${gasto.categoria}"`}
+                          >
+                            ✓ Está bien
+                          </button>
+                        </span>
+                      )}
                       <span
                         className="text-xs px-2 py-1 rounded font-medium"
                         style={{

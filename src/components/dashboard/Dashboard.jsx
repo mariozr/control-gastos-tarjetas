@@ -97,6 +97,20 @@ export default function Dashboard({
       );
       setRefreshKey((prev) => prev + 1);
     });
+
+    // Avisar si hay transferencias de Mercado Pago importadas sin revisar
+    supabase
+      .from("gastos")
+      .select("id", { count: "exact", head: true })
+      .eq("revisar", true)
+      .then(({ count, error }) => {
+        if (error || !count) return; // Si la migración 003 no está aplicada, no hace nada
+        onSuccess?.(
+          count === 1
+            ? "Hay 1 transferencia de Mercado Pago para revisar en Lista de Gastos"
+            : `Hay ${count} transferencias de Mercado Pago para revisar en Lista de Gastos`,
+        );
+      });
   }, [onSuccess]);
 
   const renderSeccion = () => {
