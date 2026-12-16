@@ -32,10 +32,10 @@ Opcionalmente se puede programar con pg_cron (instrucciones al final del script)
 
 ## Transferencias de Mercado Pago automáticas
 
-Un script de Google en tu Gmail lee los emails "Tu transferencia fue enviada"
-y carga cada transferencia como gasto, marcado para revisar la categoría.
-Requiere `BD/migraciones/003_importar_mercadopago.sql`. Pasos en
-`automatizaciones/mercadopago-gmail/LEEME.md`.
+En un celular Android, la app MacroDroid detecta la notificación "Transferiste
+$ ..." de Mercado Pago y carga la transferencia como gasto, marcado para
+revisar la categoría. Requiere `BD/migraciones/003_importar_mercadopago.sql`.
+Pasos en `automatizaciones/mercadopago-android/LEEME.md`.
 
 ## Instalar en el celular
 
