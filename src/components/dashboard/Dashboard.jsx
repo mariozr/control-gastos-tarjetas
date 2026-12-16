@@ -1,5 +1,6 @@
 // components/dashboard/Dashboard.jsx
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { supabase } from "../../config/supabase";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
 import MobileNav from "./MobileNav";
@@ -10,6 +11,7 @@ import ListaGastos from "../ListaGastos";
 import CuotasPendientes from "../CuotasPendientes";
 import ResumenCreditos from "../ResumenCreditos";
 import ResumenTarjetas from "../ResumenTarjetas";
+import GastosRecurrentes from "../GastosRecurrentes";
 
 const menuItems = [
   {
@@ -43,6 +45,12 @@ const menuItems = [
     description: "Compras activas en cuotas",
   },
   {
+    id: "gastos-fijos",
+    nombre: "Gastos Fijos",
+    icon: "🔁",
+    description: "Servicios y suscripciones automáticas",
+  },
+  {
     id: "mis-tarjetas",
     nombre: "Mis Tarjetas",
     icon: "💳",
@@ -57,7 +65,13 @@ export default function Dashboard({
   toast,
   hideToast,
 }) {
-  const [seccionActual, setSeccionActual] = useState("nuevo-gasto");
+  // Permite abrir una sección directa desde el acceso rápido de la app instalada
+  const [seccionActual, setSeccionActual] = useState(() => {
+    const pedida = new URLSearchParams(window.location.search).get("seccion");
+    return menuItems.some((item) => item.id === pedida)
+      ? pedida
+      : "nuevo-gasto";
+  });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -68,6 +82,22 @@ export default function Dashboard({
   const handleRefresh = () => {
     setRefreshKey((prev) => prev + 1);
   };
+
+  // Al abrir la app, cargar los gastos fijos que vencieron desde la última vez
+  const recurrentesGenerados = useRef(false);
+  useEffect(() => {
+    if (recurrentesGenerados.current) return;
+    recurrentesGenerados.current = true;
+    supabase.rpc("generar_gastos_recurrentes").then(({ data, error }) => {
+      if (error || !data) return; // Si la migración 002 no está aplicada, no hace nada
+      onSuccess?.(
+        data === 1
+          ? "Se cargó 1 gasto fijo automáticamente"
+          : `Se cargaron ${data} gastos fijos automáticamente`,
+      );
+      setRefreshKey((prev) => prev + 1);
+    });
+  }, [onSuccess]);
 
   const renderSeccion = () => {
     switch (seccionActual) {
@@ -110,6 +140,15 @@ export default function Dashboard({
       case "compras-credito":
         return <ResumenCreditos key={refreshKey} />;
 
+      case "gastos-fijos":
+        return (
+          <GastosRecurrentes
+            key={refreshKey}
+            onError={onError}
+            onSuccess={onSuccess}
+          />
+        );
+
       case "mis-tarjetas":
         return <ResumenTarjetas key={refreshKey} />;
 
@@ -138,6 +177,7 @@ export default function Dashboard({
       <Sidebar
         seccionActual={seccionActual}
         onChangeSeccion={setSeccionActual}
+        menuItems={menuItems}
       />
 
       <div className="md:ml-64 transition-all duration-300">

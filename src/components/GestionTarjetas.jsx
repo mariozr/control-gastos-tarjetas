@@ -76,7 +76,7 @@ export default function GestionTarjetas({
       await supabase
         .from("tarjetas_credito")
         .update({ favorita: false })
-        .eq("usuario_id", (await supabase.auth.getUser()).data.user?.id);
+        .eq("favorita", true);
     }
 
     const dataToSave = {

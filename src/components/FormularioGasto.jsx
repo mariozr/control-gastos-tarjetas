@@ -1,10 +1,27 @@
 // FormularioGasto.jsx - Versión modificada con pestañas
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { supabase } from "../config/supabase";
 import { formatearMonto } from "../utils/formatearMonto";
 import FormularioTarjetaCredito from "./FormularioTarjetaCredito";
 import GestionTarjetas from "./GestionTarjetas";
 import { useToast } from "../hooks/useToast";
+import { dateToString } from "../utils/fechas";
+
+// Recordar las últimas elecciones para cargar más rápido
+const CLAVE_ULTIMOS = "ultimosValoresGasto";
+const leerUltimos = () => {
+  try {
+    return JSON.parse(localStorage.getItem(CLAVE_ULTIMOS)) || {};
+  } catch {
+    return {};
+  }
+};
+const hoy = () => dateToString(new Date());
+const ayer = () => {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return dateToString(d);
+};
 
 // Colores predefinidos (mantener igual)
 const COLOR_PRESETS = [
@@ -26,13 +43,18 @@ export default function FormularioGasto({
   onSuccess,
 }) {
   const [tipoGasto, setTipoGasto] = useState("simple"); // "simple" o "credito"
-  const [formData, setFormData] = useState({
-    descripcion: "",
-    monto: "",
-    categoria: "",
-    forma_pago: "Efectivo",
-    fecha: new Date().toISOString().split("T")[0],
+  const [formData, setFormData] = useState(() => {
+    const ultimos = leerUltimos();
+    return {
+      descripcion: "",
+      monto: "",
+      categoria: ultimos.categoria || "",
+      forma_pago: ultimos.forma_pago || "Efectivo",
+      tarjeta_credito_id: ultimos.tarjeta_credito_id || "",
+      fecha: hoy(),
+    };
   });
+  const descripcionRef = useRef(null);
   const [categorias, setCategorias] = useState([]);
   const [formasPago, setFormasPago] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -49,12 +71,19 @@ export default function FormularioGasto({
   const cargarTarjetasParaGastoSimple = async () => {
     const { data, error } = await supabase
       .from("tarjetas_credito")
-      .select("id, nombre, ultimos_digitos, color")
+      .select("id, nombre, ultimos_digitos, color, favorita")
       .eq("activa", true)
       .order("favorita", { ascending: false });
 
     if (!error && data) {
       setTarjetas(data);
+      // Descartar una tarjeta recordada que ya no existe o está inactiva
+      setFormData((prev) =>
+        prev.tarjeta_credito_id &&
+        !data.some((t) => String(t.id) === String(prev.tarjeta_credito_id))
+          ? { ...prev, tarjeta_credito_id: "" }
+          : prev,
+      );
     }
   };
 
@@ -267,29 +296,30 @@ export default function FormularioGasto({
 
     const { data, error } = await supabase
       .from("gastos")
-      .insert([
-        {
-          descripcion: formData.descripcion,
-          monto: parseFloat(formData.monto),
-          categoria: formData.categoria,
-          forma_pago: formData.forma_pago,
-          fecha: formData.fecha,
-          es_cuota: false,
-          tipo_gasto: "simple", // NUEVO: Identifica gasto simple
-        },
-      ])
+      .insert([gastoData])
       .select();
 
     if (error) {
       onError("Error al agregar gasto: " + error.message);
     } else {
+      localStorage.setItem(
+        CLAVE_ULTIMOS,
+        JSON.stringify({
+          categoria: formData.categoria,
+          forma_pago: formData.forma_pago,
+          tarjeta_credito_id: formData.tarjeta_credito_id || "",
+        }),
+      );
       setFormData({
         descripcion: "",
         monto: "",
         categoria: formData.categoria,
         forma_pago: formData.forma_pago,
-        fecha: new Date().toISOString().split("T")[0],
+        tarjeta_credito_id: formData.tarjeta_credito_id || "",
+        fecha: formData.fecha,
       });
+      // Listo para cargar el siguiente gasto
+      descripcionRef.current?.focus();
       onSuccess("Gasto agregado correctamente");
       onGastoAgregado(data[0]);
     }
@@ -351,6 +381,10 @@ export default function FormularioGasto({
             <input
               type="text"
               name="descripcion"
+              ref={descripcionRef}
+              autoFocus
+              autoComplete="off"
+              enterKeyHint="next"
               value={formData.descripcion}
               onChange={handleChange}
               required
@@ -366,6 +400,8 @@ export default function FormularioGasto({
             <input
               type="number"
               name="monto"
+              inputMode="decimal"
+              enterKeyHint="done"
               value={formData.monto}
               onChange={handleChange}
               required
@@ -597,6 +633,25 @@ export default function FormularioGasto({
             <label className="block text-sm font-medium text-gray-700 mb-1 dark:text-gray-400">
               Fecha
             </label>
+            <div className="flex gap-2 mb-2">
+              {[
+                { label: "Hoy", valor: hoy() },
+                { label: "Ayer", valor: ayer() },
+              ].map((op) => (
+                <button
+                  key={op.label}
+                  type="button"
+                  onClick={() => setFormData({ ...formData, fecha: op.valor })}
+                  className={`px-3 py-1 rounded-full text-sm border transition ${
+                    formData.fecha === op.valor
+                      ? "bg-blue-600 border-blue-600 text-white"
+                      : "border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                  }`}
+                >
+                  {op.label}
+                </button>
+              ))}
+            </div>
             <input
               type="date"
               name="fecha"
