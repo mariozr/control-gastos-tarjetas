@@ -30,6 +30,13 @@ alguien abre la app se generan los gastos que vencieron desde la última vez
 (sin duplicados). Requiere correr `BD/migraciones/002_gastos_recurrentes.sql`.
 Opcionalmente se puede programar con pg_cron (instrucciones al final del script).
 
+## Transferencias de Mercado Pago automáticas
+
+Un script de Google en tu Gmail lee los emails "Tu transferencia fue enviada"
+y carga cada transferencia como gasto, marcado para revisar la categoría.
+Requiere `BD/migraciones/003_importar_mercadopago.sql`. Pasos en
+`automatizaciones/mercadopago-gmail/LEEME.md`.
+
 ## Instalar en el celular
 
 Abrí la app en el navegador del celular y elegí "Agregar a pantalla de inicio".
