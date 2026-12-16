@@ -1,18 +1,29 @@
-# React + Vite
+# Control de Gastos con Tarjetas
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+App web para registrar gastos familiares, compras en cuotas y tarjetas de crédito.
+Hecha con React + Vite + Tailwind, datos en Supabase y publicada en Vercel.
 
-Currently, two official plugins are available:
+## Puesta en marcha
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. `npm install`
+2. Copiá `.env.example` como `.env` y completá la URL y la *anon key* de Supabase.
+3. `npm run dev`
 
-## React Compiler
+> Nunca subas `.env` ni contraseñas al repositorio: ya están en `.gitignore`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Acceso solo para la familia
 
-## Expanding the ESLint configuration
+La app pide iniciar sesión con un link mágico por email. Solo entran los emails
+cargados en la tabla `miembros_familia`.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
-"# control-gastos" 
-"# control-gastos-tarjetas" 
+1. Editá los emails en `BD/migraciones/001_acceso_familiar.sql` y corrélo en
+   Supabase → SQL Editor.
+2. En Supabase → Authentication → URL Configuration, agregá la URL de la app en
+   *Site URL* y *Redirect URLs*.
+3. Para sumar a alguien más:
+   `INSERT INTO miembros_familia (email, nombre) VALUES ('email@ejemplo.com', 'Nombre');`
+
+## Base de datos
+
+- `BD/control-gastos-2.sql`: esquema completo.
+- `BD/migraciones/`: cambios posteriores, en orden.
