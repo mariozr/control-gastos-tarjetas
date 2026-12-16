@@ -57,7 +57,11 @@ export default function Dashboard({
   toast,
   hideToast,
 }) {
-  const [seccionActual, setSeccionActual] = useState("nuevo-gasto");
+  // Permite abrir una sección directa desde el acceso rápido de la app instalada
+  const [seccionActual, setSeccionActual] = useState(() => {
+    const pedida = new URLSearchParams(window.location.search).get("seccion");
+    return menuItems.some((item) => item.id === pedida) ? pedida : "nuevo-gasto";
+  });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
 
