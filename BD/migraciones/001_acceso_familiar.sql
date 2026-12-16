@@ -30,7 +30,8 @@ ALTER TABLE miembros_familia ENABLE ROW LEVEL SECURITY;
 
 -- ✏️ EDITAR: un renglón por integrante de la familia (email en minúsculas)
 INSERT INTO miembros_familia (email, nombre) VALUES
-    ('tu-email@ejemplo.com', 'Mario')
+    ('marioadolfozarza@gmail.com', 'Mario')
+    , ('albadalilacoronel@gmail.com', 'Daly')
     -- , ('otro-email@ejemplo.com', 'Nombre')
 ON CONFLICT (email) DO NOTHING;
 
