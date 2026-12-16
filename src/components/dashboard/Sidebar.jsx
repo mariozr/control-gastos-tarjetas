@@ -5,47 +5,9 @@ export default function Sidebar({
   seccionActual,
   onChangeSeccion,
   onCloseMobile,
+  menuItems,
 }) {
   const [cerrado, setCerrado] = useState(false);
-
-  const menuItems = [
-    {
-      id: "nuevo-gasto",
-      nombre: "Nuevo Gasto",
-      icon: "💰",
-      description: "Registrar un nuevo gasto",
-    },
-    {
-      id: "estadisticas",
-      nombre: "Estadísticas",
-      icon: "📊",
-      description: "Gráficos y análisis",
-    },
-    {
-      id: "gastos",
-      nombre: "Gastos",
-      icon: "📋",
-      description: "Lista de todos los gastos",
-    },
-    {
-      id: "cuotas-pendientes",
-      nombre: "Cuotas Pendientes",
-      icon: "⏰",
-      description: "Próximos vencimientos",
-    },
-    {
-      id: "compras-credito",
-      nombre: "Compras a Crédito",
-      icon: "🏦",
-      description: "Compras activas en cuotas",
-    },
-    {
-      id: "mis-tarjetas",
-      nombre: "Mis Tarjetas",
-      icon: "💳",
-      description: "Gestionar tarjetas de crédito",
-    },
-  ];
 
   const toggleSidebar = () => {
     setCerrado(!cerrado);

@@ -23,6 +23,19 @@ cargados en la tabla `miembros_familia`.
 3. Para sumar a alguien más:
    `INSERT INTO miembros_familia (email, nombre) VALUES ('email@ejemplo.com', 'Nombre');`
 
+## Gastos fijos automáticos
+
+En la sección **Gastos Fijos** se cargan servicios y suscripciones. Cada vez que
+alguien abre la app se generan los gastos que vencieron desde la última vez
+(sin duplicados). Requiere correr `BD/migraciones/002_gastos_recurrentes.sql`.
+Opcionalmente se puede programar con pg_cron (instrucciones al final del script).
+
+## Instalar en el celular
+
+Abrí la app en el navegador del celular y elegí "Agregar a pantalla de inicio".
+Manteniendo apretado el ícono aparecen accesos directos a *Nuevo gasto* y
+*Cuotas pendientes*.
+
 ## Base de datos
 
 - `BD/control-gastos-2.sql`: esquema completo.

@@ -41,7 +41,7 @@ export default function ToggleModoOscuro() {
   return (
     <button
       onClick={toggleModoOscuro}
-      className="fixed top-4 right-4 z-50 bg-gray-200 dark:bg-gray-700 p-2 rounded-full shadow-lg hover:scale-110 transition-transform"
+      className="bg-gray-200 dark:bg-gray-700 p-2 rounded-full shadow-lg hover:scale-110 transition-transform"
       aria-label="Cambiar modo oscuro"
     >
       {modoOscuro ? (
